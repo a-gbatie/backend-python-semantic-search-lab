@@ -230,8 +230,21 @@ def embed_documents(
 
   Do not mutate the input documents.
   """
-  raise NotImplementedError("TODO: Embed each prepared document.")
-
+  embedded_documents = []
+  
+  for document in prepared_documents:
+    if 'text' not in document:
+      raise ValueError('Document is missing the text field.')
+    
+    embedded_document = document.copy()
+    
+    embedded_document['embedding'] = embedding_model.embed(
+      document['text']
+    )
+    
+    embedded_documents.append(embedded_document)
+  
+  return embedded_documents
 
 def rank_documents(
   query: str,
