@@ -275,8 +275,36 @@ def rank_documents(
       "score": 0.87
     }
   """
-  raise NotImplementedError("TODO: Rank documents by query similarity.")
-
+  if not isinstance(query, str) or not query.strip():
+    raise ValueError('Query must be a non-empty string.')
+  
+  if type(top_k) is not int or top_k <=0:
+    raise ValueError('top_k must be a positive integer.')
+  
+  query_embedding = embedding_model.embed(query)
+  
+  results = []
+  
+  for document in embedded_documents:
+    score = cosine_similarity(
+      query_embedding,
+      document['embedding']
+    )
+    
+    result = {
+      'id': document['id'],
+      'title': document['title'],
+      'category': document['category'],
+      'summary': document['summary'],
+      'source': document['source'],
+      'score': score
+    }
+    
+    results.append(result)
+    
+  results.sort(key=lambda result: result['score'], reverse=True)
+  
+  return results[:top_k]
 
 def semantic_search(
   query: str,
