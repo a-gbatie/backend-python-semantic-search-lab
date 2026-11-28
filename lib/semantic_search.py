@@ -325,8 +325,19 @@ def semantic_search(
 
   This function should orchestrate the smaller helper functions.
   """
-  raise NotImplementedError("TODO: Run the full semantic search workflow.")
+  prepared_documents = prepare_documents(raw_documents)
 
+  embedded_documents = embed_documents(
+    prepared_documents,
+    embedding_model
+  )
+
+  return rank_documents(
+    query,
+    embedded_documents,
+    embedding_model,
+    top_k
+  )
 
 def main() -> None:
   """
