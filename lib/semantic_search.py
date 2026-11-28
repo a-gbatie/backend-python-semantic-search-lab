@@ -168,8 +168,22 @@ def prepare_documents(raw_documents: list[dict[str, Any]]) -> list[dict[str, Any
   - ValueError if a required field is missing.
   - ValueError if raw_documents is empty.
   """
-  raise NotImplementedError("TODO: Validate and prepare documents.")
-
+  if not raw_documents:
+    raise ValueError('Document list cannot be empty.')
+  
+  prepare_documents = []
+  
+  for document in raw_documents:
+    for field in REQUIRED_DOCUMENT_FIELDS:
+      if field not in document:
+        raise ValueError(f'Missing required field: {field}.')
+      
+    prepare_document = document.copy()
+    prepare_document['text'] = build_search_text(document)
+    
+    prepare_documents.append(prepare_document)
+  
+  return prepare_documents
 
 def cosine_similarity(vector_a: list[float], vector_b: list[float]) -> float:
   """
